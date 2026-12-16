@@ -335,6 +335,27 @@ ai-resume-studio/
 
 ---
 
+## Security & Privacy
+
+AI Resume Studio is built for **single-user, local workstation use**. Review the following boundaries before deploying or sharing access:
+
+- **Local-Only Access (No Built-in Auth)**: The FastAPI backend does not enforce user authentication and allows CORS from `http://localhost:5173`. Keep the backend bound to `127.0.0.1` and do not expose it directly to a public network or untrusted LAN without an authenticating reverse proxy.
+- **Secrets & Personal Data**: LLM API keys in `.env` and personal career data under `data/` (`profile/*.yaml`, `projects/`, `events/`, `resume_studio.db`, `chat_history.db`) are excluded by `.gitignore`. Never commit `.env` or `data/` to version control.
+- **LLM Data Egress**: When using cloud providers (Gemini, OpenAI, Anthropic, Groq), your active `resume.tex` and queried profile YAML sections are transmitted to the selected provider's API. Use **Ollama** or a local OpenAI-compatible server if your resume data must remain offline.
+- **LaTeX Compilation Scope**:
+  - Manual compilations (`CompilationService`) run `pdflatex` inside an isolated temporary directory with `-no-shell-escape` and a 30-second timeout.
+  - AI/MCP-triggered compilations (`LatexService`) run `pdflatex` in a temporary output directory with a 60-second timeout *(note: `-no-shell-escape` is not yet passed on the MCP path)*. Treat untrusted `.tex` files cautiously or run the backend inside a container if compiling third-party LaTeX.
+- **Input & Filesystem Safeguards**:
+  - Project identifiers are validated as UUIDs across backend and MCP storage services to prevent path traversal.
+  - Profile edits are restricted to an explicit allowlist of sections, validated with `yaml.safe_load`, and written atomically.
+  - Project-scoped AI tools (`read_latex`, `write_latex`, `compile_resume`) have `project_id` bound server-side so the model cannot access or modify other projects during a session.
+
+### Reporting a Vulnerability
+
+Please do not open public GitHub issues for security vulnerabilities. Report suspected issues privately via GitHub Security Advisories (or contact the repository maintainer directly).
+
+---
+
 ## Contributing
 
 Contributions are welcome! Please follow these guidelines:
