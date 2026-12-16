@@ -27,31 +27,31 @@ Tailoring resumes for different software engineering roles is often tedious, err
 ---
 
 ## Key Features
-
-- **Three-Panel Interactive Workspace**:
-  - Live PDF viewer with dynamic object URL updates and zero-refresh rendering.
-  - Full-featured **Monaco Editor** with custom Studio-Dark syntax theming, keyboard shortcuts (`Ctrl+S` / `Cmd+S`), and inline compiler diagnostics.
-  - Streaming AI assistant chat panel with real-time tool execution tracking.
-- **Closed-Loop Autonomous AI Agent**:
-  - Built with **LangGraph** (ReAct architecture) connected to a **Model Context Protocol (MCP)** server over secure `stdio`.
-  - **Self-Healing Build Loop**: Whenever the AI modifies the resume, it automatically triggers compilation. If TeX errors occur, compiler diagnostics are parsed and returned to the agent loop to self-heal without user intervention.
-  - **Fast-Path Turn Completion**: Automatically bypasses redundant LLM round-trips once document updates succeed, slashing latency and token usage.
-- **Persistent Multi-Session Chat Memory**:
-  - Conversation checkpoints are stored in SQLite (`chat_history.db` with WAL mode) via `AsyncSqliteSaver`, preserving chat history across browser reloads and server restarts.
-- **Canonical Master Profile (Single Source of Truth)**:
-  - Centralized storage for skills, experience, education, projects, and certifications in human-readable YAML files (`data/profile/*.yaml`).
-  - The AI agent selectively reads from your profile when prompting it to add specific projects or skills.
-- **Multi-Project Management & 1-Click Duplication**:
-  - Manage multiple role-specific resumes (e.g., "Full Stack", "Distributed Systems", "Cloud/DevOps").
-  - 1-click duplication clones LaTeX source and compiled PDFs with clean, isolated conversation threads.
-- **Real-Time Cross-System Synchronization**:
-  - Built-in **Server-Sent Events (SSE)** pipeline broadcasts file updates, compilation states, and agent actions directly to the frontend.
-- **Automated First-Run Seeding**:
-  - Automatically provisions runtime directories, SQLite tables, sample YAML profiles, and a starter resume project upon first launch.
-- **Multi-Provider LLM Support**:
-  - Out-of-the-box support for **Google Gemini**, **OpenAI**, **Anthropic Claude**, **Groq**, and **Local Models (Ollama / vLLM)**.
-- **Hardened LaTeX Sandbox**:
-  - Runs `pdflatex` inside isolated temporary directories with `-no-shell-escape` to prevent malicious or hallucinated command execution.
+- Three-Panel Interactive Workspace:
+  - PDF-to-Code Reverse Sync: Selecting text on the rendered PDF preview scrolls the Monaco Editor to the matching line in resume.tex and highlights it.
+  - PDF.js Preview: Interactive multi-page PDF viewer with zoom controls, reset zoom, fit-to-width, and automatic refreshes after compilation.
+  - Monaco LaTeX Editor: Custom studio-dark theme, Ctrl+S / Cmd+S saving, read-only locking during AI edits, and inline compiler error/warning markers.
+  - Streaming AI Assistant: Live tool-execution badges, markdown rendering, starter prompt chips, and per-project conversation clearing.
+- Closed-Loop Autonomous AI Agent:
+  - Built with LangGraph (create_react_agent) connected to a FastMCP server over stdio.
+  - Self-Healing Build Loop: Writing LaTeX via the AI automatically triggers pdflatex. If compilation fails, the error output is returned to the agent loop so it can fix the LaTeX and retry.
+  - Fast-Path Turn Completion: Once write_latex succeeds, the summary is streamed directly to bypass an extra LLM round-trip.
+- Persistent Multi-Session Chat Memory:
+  - Conversation checkpoints are persisted per project in SQLite (chat_history.db in WAL mode) via AsyncSqliteSaver, surviving browser reloads and server restarts.
+- Canonical Master Profile (Single Source of Truth):
+  - Stores personal info, education, experience, skills, projects, and certifications in human-readable YAML files (data/profile/*.yaml).
+  - The AI agent reads these sections on demand via MCP tools without fabricating metrics or experience.
+- Multi-Project Management & 1-Click Duplication:
+  - Manage role-specific resumes (e.g., "Backend Engineer", "Full Stack") with rename, description editing, deletion, and search.
+  - Duplicate Project clones resume.tex and resume.pdf with a clean, isolated conversation thread.
+- Real-Time Cross-System Synchronization:
+  - Server-Sent Events (SSE) broadcast live MCP file updates and compilation status directly to the workspace UI.
+- Automated First-Run Seeding:
+  - FastAPI's startup lifespan automatically creates runtime directories, initializes SQLite tables, seeds sample YAML profiles and LaTeX templates, and creates a starter resume project.
+- Multi-Provider LLM Support:
+  - Supports Google Gemini, OpenAI, Anthropic Claude, Groq, and Ollama / OpenAI-compatible local endpoints.
+- Isolated LaTeX Compilation:
+  - Compiles resume.tex inside temporary directories to keep project folders clean. Manual compilation via the backend API enforces -no-shell-escape and -file-line-error with structured diagnostic parsing.
 
 ---
 
